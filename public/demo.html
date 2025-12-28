@@ -1,0 +1,28 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>Web Chat Demo</title>
+<style>body{font-family:sans-serif;padding:10px;}.msg{margin:6px 0;}.user{color:blue;}.bot{color:green;}button{margin:4px 4px 0 0;}</style>
+</head>
+<body>
+<h3>Web Chat Demo</h3>
+<div id='chat'></div>
+<input id='input' placeholder='Type message...' style='width:70%'>
+<button onclick='send()'>Send</button>
+
+<script>
+const sessionId = crypto.randomUUID?.() || Math.random().toString(36).slice(2);
+function add(text, cls){ const d=document.createElement('div'); d.className='msg '+(cls||''); d.innerText=text; document.getElementById('chat').appendChild(d);}
+async function send(btnText){
+  const input=document.getElementById('input'); const text=btnText||input.value; if(!text)return; add('You: '+text,'user'); input.value='';
+  const res=await fetch('/web-demo/incoming',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,sessionId})});
+  const data=await res.json();
+  data.messages?.forEach(msg=>{
+    if(msg.text) add('Bot: '+msg.text,'bot');
+    if(msg.interactive) msg.interactive.buttons.forEach(b=>{ const btn=document.createElement('button'); btn.innerText=b.text; btn.onclick=()=>send(b.text); document.body.appendChild(btn); });
+  });
+}
+</script>
+</body>
+</html>
